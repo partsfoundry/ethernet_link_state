@@ -18,4 +18,27 @@ What a run is:
    not against the stranger.
 4. Record the date on the line below.
 
-Last run: none
+Last run: 2026-12-09
+
+## What the last run did
+
+A fresh clone of `main` at 31d21b4 and the README, in a scratch directory with its own empty Cargo
+and rustup directories, on a shared 80-core x86_64 Linux host. Rust came from rustup.rs, and the run
+followed "Building and testing" and its subsections command by command.
+
+- `cargo build` and `cargo test` pass: 8 unit tests and 6 doctests. `cargo build --lib` passes for
+  `riscv64imac-unknown-none-elf`, `aarch64-unknown-none-softfloat` and `x86_64-unknown-none`.
+- The Kani install took 4 seconds and setup 22. `cargo kani` ends with `Complete - 2 successfully
+  verified harnesses, 0 failures, 2 total.` in under 2 seconds at a peak of 180 megabytes. One
+  harness by its full path passes; Kani refuses a bare name.
+- Each of the two falsification patches applies with `patch -p1` and no offset, turns its harness
+  red at the assertion its opening lines name, and exits 1. `git checkout -- src` leaves
+  `git status` clean after each.
+- `cargo +1.85 test` and `cargo +1.85 build --lib --target x86_64-unknown-none` pass.
+
+Findings, all against the README and fixed with this record:
+
+- It gave no download size or time for Kani. It now gives both.
+- It said the model checker used about 130 megabytes; the run measured 180. It says 180.
+- It did not say that Kani refuses a bare harness name. It now says so, with the message.
+
