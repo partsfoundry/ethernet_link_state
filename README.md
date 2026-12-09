@@ -103,11 +103,14 @@ features, so a plain `cargo test` runs every test.
 
 The proofs need Kani, which `rustup` does not install. Install it once, with network access. Run
 `cargo install --locked kani-verifier --version 0.68.0`, then `cargo kani setup`, which downloads a
-model checker. CI uses version 0.68.0, and another version may verify differently.
+model checker. The install took 4 seconds and setup 22 on one machine, and Kani then held about
+485 megabytes in `~/.kani` and its nightly toolchain 2 gigabytes in `~/.rustup`. CI uses version
+0.68.0, and another version may verify differently.
 
 Then `cargo kani`, from the crate's directory, runs both harnesses. On one development machine that
-took about two seconds after the first compile, and the model checker used about 130 megabytes. To
-run one harness, give its full path and `--exact`:
+took about two seconds after the first compile, and the model checker used about 180 megabytes. To
+run one harness, give its full path and `--exact`. Kani refuses a bare name such as
+`up_hands_back_what_it_was_built_from` with `Failed to match the following harness(es)`:
 
 ```sh
 cargo kani --harness verification::up_hands_back_what_it_was_built_from --exact
