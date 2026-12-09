@@ -1,0 +1,27 @@
+Falsifies `ethernet_link_state::up_hands_back_what_it_was_built_from`.
+
+The defect: `speed` treats a stated speed of zero as unknown and answers `None`
+for it. Every other rate comes back unchanged, so a test that never builds an
+`Up` at zero still passes. A paravirtual device that
+states a speed of 0 then reads as one that states no speed, which is the
+distinction `Option` exists to keep.
+
+Expected to fail: `assert!(up.speed() == speed)`, for `speed` equal to
+`Some(MegabitsPerSecond::new(0))`.
+
+diff --git a/src/lib.rs b/src/lib.rs
+index cf3b9e5..b32de86 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -156,7 +156,10 @@ impl Up {
+     #[doc(alias = "ifHighSpeed")]
+     #[must_use]
+     pub const fn speed(self) -> Option<MegabitsPerSecond> {
+-        self.speed
++        match self.speed {
++            Some(MegabitsPerSecond(0)) => None,
++            speed => speed,
++        }
+     }
+ 
+     /// The duplex of the link, or [`None`] when the driver does not know it.
