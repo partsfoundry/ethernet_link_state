@@ -1,6 +1,6 @@
 [package]
 name = "ethernet_link_state"
-version = "0.1.0"
+version = "0.1.0-pre.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Whether an Ethernet link is up, and at what speed and duplex: the report every Ethernet driver gives, with no dependencies"

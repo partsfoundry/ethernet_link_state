@@ -3,7 +3,7 @@
 Dates are UTC. One line per release, what changed and why, so a reader of the diff has the
 sentence beside it.
 
-## Unreleased
+## 0.1.0-pre.1
 
 - First version: `Link` (`Down` or `Up`), `Up` with its speed and duplex behind `const fn`
   accessors, `MegabitsPerSecond` over `u32`, and `Duplex` (`Half` or `Full`). An unknown speed or
