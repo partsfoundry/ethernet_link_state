@@ -1,0 +1,27 @@
+Falsifies `ethernet_link_state::megabits_per_second_keeps_every_value_and_its_order`.
+
+The defect: `new` clamps a rate above `0x7fff_ffff` to that value, as if every
+`u32` past it were a paravirtual device's unknown marker. Every rate Ethernet
+names still passes, so a test that stays below 2^31 sees nothing. The marker is
+the driver's to map to `None`; the type must keep every value it is given.
+
+Expected to fail: `assert!(MegabitsPerSecond::new(first).get() == first)`, for
+any `first` above `0x7fff_ffff`.
+
+diff --git a/src/lib.rs b/src/lib.rs
+index cf3b9e5..c8c3f84 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -194,7 +194,11 @@ impl MegabitsPerSecond {
+     /// The rate of `megabits_per_second`, unchecked, since every value is a rate.
+     #[must_use]
+     pub const fn new(megabits_per_second: u32) -> MegabitsPerSecond {
+-        MegabitsPerSecond(megabits_per_second)
++        if megabits_per_second > 0x7fff_ffff {
++            MegabitsPerSecond(0x7fff_ffff)
++        } else {
++            MegabitsPerSecond(megabits_per_second)
++        }
+     }
+ 
+     /// The rate as a number of megabits per second.
