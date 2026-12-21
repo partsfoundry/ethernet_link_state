@@ -45,12 +45,12 @@ fn megabits_per_second_hands_back_every_rate() {
 #[test]
 fn megabits_per_second_orders_as_its_number() {
     for first in RATES {
-        for second in RATES {
-            let ordering = MegabitsPerSecond::new(first).cmp(&MegabitsPerSecond::new(second));
-            assert_eq!(ordering, first.cmp(&second), "{first} against {second}");
+        for other in RATES {
+            let ordering = MegabitsPerSecond::new(first).cmp(&MegabitsPerSecond::new(other));
+            assert_eq!(ordering, first.cmp(&other), "{first} against {other}");
             assert_eq!(
-                MegabitsPerSecond::new(first) == MegabitsPerSecond::new(second),
-                first == second
+                MegabitsPerSecond::new(first) == MegabitsPerSecond::new(other),
+                first == other
             );
         }
     }
@@ -83,10 +83,10 @@ fn ups_are_equal_exactly_when_both_parts_are() {
         }
     }
     for (first_index, first) in ups.iter().enumerate() {
-        for (second_index, second) in ups.iter().enumerate() {
-            assert_eq!(first == second, first_index == second_index);
-            if first == second {
-                assert_eq!(hash_of(first), hash_of(second));
+        for (other_index, other) in ups.iter().enumerate() {
+            assert_eq!(first == other, first_index == other_index);
+            if first == other {
+                assert_eq!(hash_of(first), hash_of(other));
             }
         }
     }
