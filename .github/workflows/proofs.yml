@@ -24,5 +24,5 @@ jobs:
   proofs:
     uses: partsfoundry/crate-workflows/.github/workflows/proofs.yml@17ebcb54a2e5753b2d88722a54f73d792afe1f85 # v35
     with:
-      # Every falsification patch applies at its exact line, with no offset and no fuzz.
-      exact-falsification-patches: true
+      # Every falsification patch carries a Region: line, so it is held to the text it was cut against.
+      require-falsification-regions: true
