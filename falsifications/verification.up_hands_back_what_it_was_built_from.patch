@@ -9,11 +9,13 @@ distinction `Option` exists to keep.
 Expected to fail: `assert!(up.speed() == speed)`, for `speed` equal to
 `Some(MegabitsPerSecond::new(0))`.
 
+Region: 1 src/lib.rs Up::speed sha256:3dbc938cfbad8b6f688f6b7154670667cf73ff708881002efa24f5857d9d4bb6
+
 diff --git a/src/lib.rs b/src/lib.rs
 index cf3b9e5..b32de86 100644
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -156,7 +156,10 @@ impl Up {
+@@ -156,7 +156,10 @@
      #[doc(alias = "ifHighSpeed")]
      #[must_use]
      pub const fn speed(self) -> Option<MegabitsPerSecond> {
