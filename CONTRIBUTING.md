@@ -29,3 +29,10 @@ neither requires nor forbids it.
   there holds the pull request like the rest. Its license, `(MIT OR Apache-2.0) AND` the
   National Center for Supercomputing Applications (NCSA) license, needs no `deny.toml` exception
   while `fuzz/` is a workspace of its own, because the supply-chain job reads the crate's manifest only.
+
+## Fuzzing
+
+No fuzz target applies: the crate decodes no bytes, and every function takes and returns the
+caller's own values (`MegabitsPerSecond` wraps a `u32`, and `Up` and `Link` keep what a driver
+passes in). Bytes meet this vocabulary in a driver's register decode, so a target that drives
+one belongs to that driver.
