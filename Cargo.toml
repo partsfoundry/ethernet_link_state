@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/partsfoundry/ethernet_link_state"
 readme = "README.md"
 keywords = ["ethernet", "link", "network", "no-std", "kani"]
-categories = ["no-std", "embedded", "network-programming", "hardware-support"]
+categories = ["no-std", "no-std::no-alloc", "embedded", "network-programming", "hardware-support"]
 publish = false     # held until the maintainers decide the first release
 
 # no_std and dependency-free, so a driver that reads its speed from its own registers, with no
@@ -17,6 +17,8 @@ publish = false     # held until the maintainers decide the first release
 [lints.rust]
 # `cfg(kani)` is set by the Kani model checker, which proves this crate's harnesses.
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+# The README says the crate contains no `unsafe` code; this makes the compiler hold it to that.
+unsafe_code = "forbid"
 # This crate has no `unsafe` code, so this lint has nothing to read; the shared standalone gate asks
 # every crate to carry it, and it costs nothing here.
 unsafe_op_in_unsafe_fn = "warn"
