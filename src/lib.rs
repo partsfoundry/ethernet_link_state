@@ -170,9 +170,9 @@ impl Up {
 /// A rate in megabits per second, 1,000,000 bits per second each.
 ///
 /// Every `u32` is a rate, so [`new`](MegabitsPerSecond::new) checks nothing, and a new rate never
-/// needs a new version of this crate. Zero is a rate too: a driver that reads 0 from a device that
-/// states its speed reports `Some(MegabitsPerSecond::new(0))`, and [`None`] only where the device
-/// states that it does not know.
+/// needs a new version of this crate. Zero is a rate too: a driver that reads a stated 0 reports
+/// `Some(MegabitsPerSecond::new(0))`, and [`None`] for no speed or an unknown one. A virtio driver
+/// maps 0x80000000 through 0xffffffff to [`None`] and every value up to 0x7fffffff to `Some`.
 ///
 /// Ordering follows the number, so `Some(rate) >= Some(MegabitsPerSecond::new(1000))` asks whether
 /// a link runs at a gigabit or faster.

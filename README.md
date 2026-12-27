@@ -29,10 +29,12 @@ bonding driver, reads it without knowing which hardware sits below.
 - Under `cfg(kani)`, each type implements `kani::Arbitrary`, so a proof of a register decode in
   another crate writes `kani::any::<Link>()`. Kani supplies that crate, so this adds no dependency.
 
-A stated speed of zero is `Some(MegabitsPerSecond::new(0))`, a known rate, and only a device that
-states that it does not know gives `None`. The virtio network device, for one, reports its speed in
-megabits per second with 0xffffffff for unknown, and a driver for it maps that value to `None` and
-every other value to `Some`.
+A stated speed of zero is `Some(MegabitsPerSecond::new(0))`, a known rate, and a driver gives `None`
+where the device states no speed or a value its specification makes unknown. The virtio network
+device, for one, reports its speed in megabits per second. The virtio specification lets a device
+state a speed from 0 to 0x7fffffff and makes a driver treat any value above 0x7fffffff as unknown.
+A virtio driver maps 0x80000000 through 0xffffffff to `None` and every value up to 0x7fffffff to
+`Some`.
 
 ## EXAMPLES
 
