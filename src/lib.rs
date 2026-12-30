@@ -101,6 +101,23 @@
 ///
 /// The enum is `#[non_exhaustive]`, so that a later interface state, such as RFC 2863's testing or
 /// dormant, can join it without breaking a caller.
+///
+/// # Examples
+///
+/// A driver reports a link that is up at 1000 megabits per second, full duplex, and a reader
+/// matches it. `Link` is `#[non_exhaustive]`, so a match outside this crate has an arm for states
+/// a later version adds.
+///
+/// ```
+/// use ethernet_link_state::{Duplex, Link, MegabitsPerSecond, Up};
+///
+/// let link = Link::Up(Up::new(Some(MegabitsPerSecond::new(1000)), Some(Duplex::Full)));
+/// match link {
+///     Link::Down => unreachable!("the link is up"),
+///     Link::Up(up) => assert_eq!(up.speed(), Some(MegabitsPerSecond::new(1000))),
+///     _ => {}
+/// }
+/// ```
 #[doc(alias = "link_state")]
 #[doc(alias = "ifi_link_state")]
 #[doc(alias = "ifOperStatus")]
@@ -146,12 +163,47 @@ pub struct Up {
 
 impl Up {
     /// A link that is up at `speed` and `duplex`, either of which may be [`None`] for unknown.
+    ///
+    /// # Examples
+    ///
+    /// A driver that knows the speed and duplex builds an `Up`; either may be `None` when the
+    /// driver does not know it.
+    ///
+    /// ```
+    /// use ethernet_link_state::{Duplex, MegabitsPerSecond, Up};
+    ///
+    /// let known = Up::new(Some(MegabitsPerSecond::new(100)), Some(Duplex::Half));
+    /// assert_eq!(known.speed(), Some(MegabitsPerSecond::new(100)));
+    /// assert_eq!(known.duplex(), Some(Duplex::Half));
+    ///
+    /// let unknown = Up::new(None, None);
+    /// assert_eq!(unknown.speed(), None);
+    /// assert_eq!(unknown.duplex(), None);
+    /// ```
     #[must_use]
     pub const fn new(speed: Option<MegabitsPerSecond>, duplex: Option<Duplex>) -> Up {
         Up { speed, duplex }
     }
 
     /// The speed of the link, or [`None`] when the driver does not know it.
+    ///
+    /// # Examples
+    ///
+    /// A reader asks the speed and treats `None` as unknown. Rates order by their numbers, so a
+    /// threshold asks for a gigabit or faster. `None` orders below every rate, so a check for a
+    /// slower link also matches an unknown speed.
+    ///
+    /// ```
+    /// use ethernet_link_state::{MegabitsPerSecond, Up};
+    ///
+    /// let up = Up::new(Some(MegabitsPerSecond::new(2500)), None);
+    /// assert_eq!(up.speed(), Some(MegabitsPerSecond::new(2500)));
+    /// assert!(up.speed() >= Some(MegabitsPerSecond::new(1000)));
+    ///
+    /// let unknown = Up::new(None, None);
+    /// assert_eq!(unknown.speed(), None);
+    /// assert!(unknown.speed() < Some(MegabitsPerSecond::new(1000)));
+    /// ```
     #[doc(alias = "ifi_baudrate")]
     #[doc(alias = "ifHighSpeed")]
     #[must_use]
@@ -160,6 +212,20 @@ impl Up {
     }
 
     /// The duplex of the link, or [`None`] when the driver does not know it.
+    ///
+    /// # Examples
+    ///
+    /// A reader asks the duplex and treats `None` as unknown.
+    ///
+    /// ```
+    /// use ethernet_link_state::{Duplex, Up};
+    ///
+    /// let full = Up::new(None, Some(Duplex::Full));
+    /// assert_eq!(full.duplex(), Some(Duplex::Full));
+    ///
+    /// let unknown = Up::new(None, None);
+    /// assert_eq!(unknown.duplex(), None);
+    /// ```
     #[doc(alias = "dot3StatsDuplexStatus")]
     #[must_use]
     pub const fn duplex(self) -> Option<Duplex> {
@@ -192,12 +258,40 @@ pub struct MegabitsPerSecond(u32);
 
 impl MegabitsPerSecond {
     /// The rate of `megabits_per_second`, unchecked, since every value is a rate.
+    ///
+    /// # Examples
+    ///
+    /// Every `u32` is a rate, so the constructor checks nothing, and a rate orders by its number.
+    ///
+    /// ```
+    /// use ethernet_link_state::MegabitsPerSecond;
+    ///
+    /// let zero = MegabitsPerSecond::new(0);
+    /// let gigabit = MegabitsPerSecond::new(1000);
+    /// let faster = MegabitsPerSecond::new(2500);
+    ///
+    /// assert_eq!(zero.get(), 0);
+    /// assert!(gigabit < faster);
+    /// assert!(faster >= MegabitsPerSecond::new(1000));
+    /// ```
     #[must_use]
     pub const fn new(megabits_per_second: u32) -> MegabitsPerSecond {
         MegabitsPerSecond(megabits_per_second)
     }
 
     /// The rate as a number of megabits per second.
+    ///
+    /// # Examples
+    ///
+    /// The number comes back as it went in, zero included.
+    ///
+    /// ```
+    /// use ethernet_link_state::MegabitsPerSecond;
+    ///
+    /// let rate = MegabitsPerSecond::new(2500);
+    /// assert_eq!(rate.get(), 2500);
+    /// assert_eq!(MegabitsPerSecond::new(0).get(), 0);
+    /// ```
     #[must_use]
     pub const fn get(self) -> u32 {
         self.0
@@ -210,6 +304,23 @@ impl MegabitsPerSecond {
 /// defines only these two. An unknown duplex is [`None`] in [`Up::duplex`], not a third
 /// variant. The enum is `#[non_exhaustive]` all the same, so a later version can relax it without
 /// breaking a caller.
+///
+/// # Examples
+///
+/// A driver reports full duplex, and a reader matches the duplex. `Duplex` is `#[non_exhaustive]`,
+/// so a match outside this crate has an arm for variants a later version adds.
+///
+/// ```
+/// use ethernet_link_state::{Duplex, Up};
+///
+/// let up = Up::new(None, Some(Duplex::Full));
+/// assert_eq!(up.duplex(), Some(Duplex::Full));
+/// match Duplex::Full {
+///     Duplex::Half => unreachable!("the duplex is full"),
+///     Duplex::Full => {}
+///     _ => {}
+/// }
+/// ```
 #[doc(alias = "dot3StatsDuplexStatus")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]

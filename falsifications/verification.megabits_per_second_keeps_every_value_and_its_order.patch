@@ -8,14 +8,13 @@ the driver's to map to `None`; the type must keep every value it is given.
 Expected to fail: `assert!(MegabitsPerSecond::new(first).get() == first)`, for
 any `first` above `0x7fff_ffff`.
 
-Region: 1 src/lib.rs MegabitsPerSecond::new sha256:b732ee554f9b6a2e1360b1053a1a7b7248a09f5205ccfc447e2952fdcabdafa0
+Region: 1 src/lib.rs MegabitsPerSecond::new sha256:a56b1852f9f4b20e69f8c314954cef09f1a3cfd2d3457fbb07a353843be45b6b
 
 diff --git a/src/lib.rs b/src/lib.rs
-index cf3b9e5..c8c3f84 100644
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -194,7 +194,11 @@
-     /// The rate of `megabits_per_second`, unchecked, since every value is a rate.
+@@ -276,7 +276,11 @@
+     /// ```
      #[must_use]
      pub const fn new(megabits_per_second: u32) -> MegabitsPerSecond {
 -        MegabitsPerSecond(megabits_per_second)

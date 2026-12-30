@@ -6,9 +6,11 @@ rust-version = "1.85"
 description = "Whether an Ethernet link is up, and at what speed and duplex: the report every Ethernet driver gives, with no dependencies"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/partsfoundry/ethernet_link_state"
+documentation = "https://docs.rs/ethernet_link_state"
 readme = "README.md"
 keywords = ["ethernet", "link", "network", "no-std", "kani"]
 categories = ["no-std", "no-std::no-alloc", "embedded", "network-programming", "hardware-support"]
+include = ["/src/**", "/falsifications/**", "/README.md", "/CHANGELOG.md", "/LICENSE-APACHE", "/LICENSE-MIT"]
 publish = false     # held until the maintainers decide the first release
 
 # no_std and dependency-free, so a driver that reads its speed from its own registers, with no
