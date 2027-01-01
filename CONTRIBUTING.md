@@ -36,3 +36,19 @@ No fuzz target applies: the crate decodes no bytes, and every function takes and
 caller's own values (`MegabitsPerSecond` wraps a `u32`, and `Up` and `Link` keep what a driver
 passes in). Bytes meet this vocabulary in a driver's register decode, so a target that drives
 one belongs to that driver.
+
+## Git hooks
+
+The repository keeps optional hooks in `.githooks/`. Enable them in your checkout with:
+
+    git config core.hooksPath .githooks
+
+Turn them off again with `git config --unset core.hooksPath`.
+
+With them enabled, `commit-msg` requires a `Co-Authored-By:` trailer with a non-empty value on a
+commit made from a shell where `CLAUDECODE=1`, `OPENCODE=1` or `HERMES_SESSION_ID` is set, and
+leaves a commit with none of them set untouched; a merge commit is exempt. The `pre-commit`,
+`pre-merge-commit` and `pre-push` hooks refuse a commit, merge or push in a worktree whose open pull
+request names another lane owner than the worktree's `lane.owner`; they allow where `lane.owner` is
+unset, as in a contributor's checkout. The hooks run only in your local checkout, and no pull
+request check depends on them.
